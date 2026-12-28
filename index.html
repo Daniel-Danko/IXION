@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IXION — a two-coil DC magnetron</title>
+<meta name="description" content="IXION: design and simulation of a two-coil DC magnetron for metal sputtering, from magnetic field to self-consistent plasma. Daniel Danko, EPI Gijón, Universidad de Oviedo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ffffff; --ink:#16181d; --muted:#5d626d; --rule:#dadce0;
+  --copper:#b5652b; --gold:#c9a227; --plasma:#8e3ba8;
+  --text:40rem; --wide:62rem;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Source Serif 4",Georgia,serif;font-size:1.125rem;line-height:1.62;
+  font-variant-numeric:oldstyle-nums proportional-nums}
+a{color:var(--copper);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{color:var(--plasma)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--plasma);outline-offset:3px;border-radius:2px}
+img{max-width:100%;height:auto;display:block}
+.col{max-width:var(--text);margin:0 auto;padding:0 1.25rem}
+.wide{max-width:var(--wide);margin:0 auto;padding:0 1.25rem}
+.inner{max-width:calc(var(--text) - 2.5rem);margin:0 auto}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr minmax(0,26rem);gap:2rem;align-items:center;
+  max-width:68rem;margin:0 auto;padding:4.5rem 1.25rem 3rem}
+.mark{font-family:Orbitron,sans-serif;font-weight:800;font-size:clamp(4rem,12vw,8.5rem);
+  letter-spacing:.06em;line-height:.9;margin:0;color:var(--ink)}
+.lede{font-size:1.3rem;line-height:1.45;max-width:30rem;margin:1.4rem 0 .9rem}
+.by{color:var(--muted);margin:0;font-size:1rem}
+.ring-wrap{position:relative}
+#ring{width:100%;aspect-ratio:1;display:block}
+.ring-note{font-size:.88rem;color:var(--muted);font-style:italic;margin:.6rem 0 0;text-align:center}
+
+/* text */
+h2{font-weight:600;font-size:1.75rem;line-height:1.2;margin:4.5rem 0 1rem}
+h3{font-weight:600;font-size:1.25rem;line-height:1.3;margin:2.6rem 0 .5rem}
+p{margin:0 0 1rem}
+.intro{border-top:1px solid var(--rule);padding-top:2.5rem}
+
+/* spec table */
+table{border-collapse:collapse;width:100%;margin:1.2rem 0 1.6rem;font-size:1rem;
+  font-variant-numeric:lining-nums tabular-nums}
+th,td{text-align:left;padding:.5rem .75rem .5rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+td.num{white-space:nowrap}
+.spec th{width:42%;font-weight:400;color:var(--muted)}
+
+/* design sequence */
+.versions{list-style:none;padding:0;margin:1.5rem 0 2rem;display:grid;
+  grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--ink)}
+.versions li{padding:1rem 1rem 1.1rem 0;border-right:1px solid var(--rule)}
+.versions li+li{padding-left:1rem}
+.versions li:last-child{border-right:0}
+.v{font-family:Orbitron,sans-serif;font-weight:600;font-size:1.05rem;letter-spacing:.04em}
+.verdict{display:block;font-size:.95rem;margin-top:.3rem}
+.fail .verdict{color:#9b2c2c}
+.pass .verdict{color:#2f6b3a}
+.versions p{font-size:.95rem;line-height:1.45;margin:.5rem 0 0;color:var(--muted)}
+.current{background:linear-gradient(to bottom,rgba(201,162,39,.12),transparent 70%)}
+
+/* figures */
+figure{margin:2rem auto 2.4rem}
+figure img{border:1px solid var(--rule)}
+figure.dark img{border-color:#000}
+figcaption{font-size:.95rem;line-height:1.5;color:var(--muted);margin-top:.6rem;max-width:var(--text)}
+figcaption b{color:var(--ink);font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start}
+
+/* method chain */
+.chain{list-style:none;counter-reset:s;padding:0;margin:1.5rem 0}
+.chain li{counter-increment:s;display:grid;grid-template-columns:2.2rem 1fr;gap:.2rem 1rem;
+  padding:.9rem 0;border-bottom:1px solid var(--rule)}
+.chain li::before{content:counter(s);font-family:Orbitron,sans-serif;font-weight:600;color:var(--gold);
+  font-size:1.1rem;line-height:1.5;grid-row:span 2}
+.chain .tool{font-weight:600}
+.chain .what{font-size:1rem;color:var(--muted)}
+
+footer{margin-top:5rem;border-top:1px solid var(--rule);padding:2rem 0 3rem;font-size:.95rem;color:var(--muted)}
+footer p{margin:.3rem 0}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding-top:2.5rem}
+  .ring-wrap{max-width:22rem;margin:0 auto;width:100%}
+  .versions{grid-template-columns:1fr 1fr}
+  .versions li:nth-child(2){border-right:0}
+  .versions li:nth-child(3){padding-left:0}
+  .versions li:nth-child(n+3){border-top:1px solid var(--rule)}
+  .pair{grid-template-columns:1fr}
+}
+@media (max-width:480px){.versions{grid-template-columns:1fr}.versions li{border-right:0;padding-left:0!important;border-top:1px solid var(--rule)}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div>
+    <h1 class="mark">IXION</h1>
+    <p class="lede">A two-coil DC magnetron for metal sputtering, designed from the magnetic field up and tested in simulation down to the plasma it makes.</p>
+    <p class="by">Daniel Danko, EPI Gijón, Universidad de Oviedo, 2026</p>
+  </div>
+  <div class="ring-wrap">
+    <canvas id="ring" width="800" height="800" role="img" aria-label="The Ø100 mm copper target seen from above, with the ring of plasma above the racetrack at a radius of about 32 mm"></canvas>
+    <p class="ring-note">The target from above. The glow is the simulated ion flux, drawn from the run's own radial profile.</p>
+  </div>
+</header>
+
+<main>
+<section class="col intro">
+  <p>A magnetron sputters metal by trapping electrons in a magnetic field just above a negatively biased target. The trapped electrons ionise argon; the ions strike the target and knock metal atoms loose, which then coat a substrate. How well this works depends almost entirely on the shape of the magnetic field.</p>
+  <p>IXION's field comes from two electromagnet coils instead of permanent magnets, so the field shape can be tuned after the device is built. This page follows the design through four versions and the simulations that decided each step.</p>
+
+  <table class="spec">
+    <tr><th>Target</th><td>Copper, Ø100 mm</td></tr>
+    <tr><th>Magnet</th><td>Two coils: C1 inner +3000 At (6.0 A), C2 outer −1450 At (3.85 A)</td></tr>
+    <tr><th>Field over the racetrack</th><td>60.7 mT parallel to the target, at r = 30.9 mm</td></tr>
+    <tr><th>Gas and supply</th><td>Argon 0.5 Pa, 600 V DC</td></tr>
+    <tr><th>Simulated operating point</th><td>180–194 V, 51–53 mA (8 kΩ ballast)</td></tr>
+    <tr><th>Status</th><td>Simulation complete; prototype not yet built</td></tr>
+  </table>
+</section>
+
+<section class="wide">
+  <div class="inner">
+    <h2>Four designs</h2>
+    <p>Each version had to pass the same checks in order: a usable field shape, then electrons that stay trapped in it. Two versions failed; the third worked and was refined into the current one.</p>
+  </div>
+  <ol class="versions">
+    <li class="fail"><span class="v">V1</span><span class="verdict">Stopped at the field check</span><p>The FEMM field did not form a usable arch over the target.</p></li>
+    <li class="fail"><span class="v">V2</span><span class="verdict">Stopped at trapping</span><p>Only 2.0 % of electrons stayed trapped in WarpX.</p></li>
+    <li class="pass"><span class="v">V3</span><span class="verdict">87.6 % trapped</span><p>The trap worked; the coil currents were then re-optimised.</p></li>
+    <li class="pass current"><span class="v">V3.1</span><span class="verdict">94.1 % trapped, plasma ignites</span><p>Passes every simulation check so far.</p></li>
+  </ol>
+  <figure>
+    <img src="img/00_development_timeline.png" width="2000" height="921" loading="lazy" alt="Development timeline: V1 stopped at the FEMM field, V2 at WarpX trapping, V3 trapped 87.6 % and fed into V3.1, which passed coil optimisation, argon collisions, the grounded shield, the self-consistent discharge, coil and material studies and the grid convergence check.">
+    <figcaption><b>Development timeline.</b> Each column is a check; green passed, red stopped the design. The prototype is the next step.</figcaption>
+  </figure>
+</section>
+
+<section class="col">
+  <h2>Results</h2>
+
+  <h3>The magnetic field</h3>
+  <p>The field lines arch from the centre pole to the outer ring. Where they run parallel to the target, at r = 30.9 mm, the field is 60.7 mT one millimetre above the surface. That is where electrons will be trapped and where the target will erode. The 2D FEMM model and a 3D Ansys Maxwell model that includes the water slot agree within 0.9 mT RMS over the target.</p>
+</section>
+<section class="wide">
+  <div class="pair">
+    <figure class="dark"><img src="img/01_field_cross_section.jpg" width="1400" height="1217" loading="lazy" alt="Cross-section of the magnetron with field lines and field strength above the target; a magnetic null sits 79 mm above it."><figcaption><b>Field of the final configuration.</b> White: field lines. The dashed line is B<sub>z</sub> = 0; the field null sits 79 mm above the target.</figcaption></figure>
+    <figure><img src="img/02_field_over_target.png" width="1500" height="914" loading="lazy" alt="Parallel and normal field components 1 mm above the target against radius."><figcaption><b>Field 1 mm above the target.</b> The racetrack is where the normal component crosses zero.</figcaption></figure>
+  </div>
+</section>
+
+<section class="col">
+  <h3>Electrons stay in the trap</h3>
+  <p>In WarpX, 2000 test electrons were released over the target into this field and an imposed cathode sheath. After 1200 ns, 94.1 % were still trapped above the racetrack. With argon collisions added, each trapped electron produced 13.6 ionisations on average before it was lost.</p>
+</section>
+<figure class="wide"><img src="img/03_electron_confinement.jpg" width="2200" height="779" loading="lazy" alt="Electron confinement: trapped electrons seen from above, trapping by launch radius, and where they sit in the r–z plane."><figcaption><b>Electron confinement.</b> Left to right: trapped electrons seen from above, trapping by launch radius, and their density in the r–z plane with the field lines.</figcaption></figure>
+
+<section class="col">
+  <h3>The plasma lights by itself</h3>
+  <p>The decisive test was a self-consistent particle-in-cell simulation with collisions: electrons and ions move in the fields they create themselves, and the target is fed from a 600 V supply through a resistor. Starting from a few seed electrons, the discharge ignited on its own within a few microseconds and settled at 180–194 V and 51–53 mA, holding steady from 15 to 25 µs.</p>
+</section>
+<figure class="wide dark"><img src="img/15_plasma_ignition_sequence.jpg" width="2000" height="712" loading="lazy" alt="Six snapshots of electron density between 0.5 and 10 microseconds, showing the plasma growing above the racetrack."><figcaption><b>Ignition, 0.5 to 10 µs.</b> Electron density in a side view, log scale.</figcaption></figure>
+<section class="wide">
+  <div class="pair">
+    <figure class="dark"><img src="img/13_plasma_density_sideview.jpg" width="1600" height="1078" loading="lazy" alt="Electron density above the target with field lines; the densest plasma, 1.7 × 10^16 per cubic metre, sits 3 mm above the racetrack."><figcaption><b>The plasma at 10 µs.</b> Peak density 1.7 × 10<sup>16</sup> m<sup>−3</sup>, 3 mm above the target at r = 32 mm.</figcaption></figure>
+    <figure class="dark"><img src="img/17_erosion_topview.jpg" width="1100" height="1011" loading="lazy" alt="Ion impacts on the target seen from above, forming a narrow ring at r = 32.5 mm."><figcaption><b>Where the target will erode.</b> Ion impacts form a groove at r = 32.5 mm, 6 mm wide at half height. Mean ion energy 167 eV.</figcaption></figure>
+  </div>
+</section>
+
+<section class="col">
+  <h3>Tuning with the coils</h3>
+  <p>Because the field comes from coils, its shape can be changed. Three settings were compared with the operating point. Weakening the outer coil (C2 −1200 At) keeps the plasma in closed arches over the racetrack. Strengthening it (C2 −2100 At) brings the field null down to 55 mm and opens the field lines over the centre: plasma then streams up toward where a substrate would sit, the groove moves 3 mm inward, and the discharge needs about 25 V more. This is the classic unbalanced magnetron, here available by turning a current knob.</p>
+</section>
+<figure class="wide dark"><img src="img/26_coil_sideviews.jpg" width="1800" height="1583" loading="lazy" alt="Four side views of the plasma for four coil settings; at C2 −2100 At the plasma fills the centre and reaches the top of the domain."><figcaption><b>Four coil settings.</b> Electron density at the end of each run, with that setting's own field lines. Bottom left: the unbalanced setting sends plasma toward the substrate.</figcaption></figure>
+
+<section class="col">
+  <h3>Other target metals</h3>
+  <p>The target metal enters the plasma mainly through γ, the number of electrons an ion knocks out of the surface. Silver, copper and gold all run at 180–197 V. Platinum, with the lowest γ, needs 262 V at a lower current. The plasma and the erosion groove look the same for all four: the field sets where the plasma sits, the metal sets how much voltage it takes.</p>
+</section>
+<figure class="wide"><img src="img/20_material_operating_point.png" width="1800" height="744" loading="lazy" alt="Discharge voltage and current against secondary-electron yield for Ag, Cu, Au and Pt targets."><figcaption><b>Operating point against γ.</b> Mean and spread over 18–20 µs. The voltage barely moves until γ drops below about 0.07.</figcaption></figure>
+
+<section class="col">
+  <h3>Checking the numbers</h3>
+  <p>Halving the simulation cell size changed the operating point by less than 2 %, at 48 mA and at 107 mA, so the results do not depend on the grid. Raising the simulated chamber from 61 to 96 mm changed the voltage by less than 1 V.</p>
+</section>
+<figure class="wide"><img src="img/23_numerical_checks.png" width="1800" height="1293" loading="lazy" alt="Numerical checks: domain height, grid convergence at two currents, and a numerical instability of the coarse grid at 2 kΩ."><figcaption><b>Numerical checks.</b> Top: domain height and grid convergence. Bottom: at very high current (2 kΩ) the coarse grid breaks down numerically, which marks the limit of these runs.</figcaption></figure>
+
+<section class="col">
+  <h2>How it was done</h2>
+  <p>Each step used the output of the one before it, and each was meant to stop the design early if it failed.</p>
+  <ol class="chain">
+    <li><span class="tool">FEMM 4.2</span><span class="what">2D axisymmetric magnetic model of the coils, iron and target; coil sweeps; field exported on a 0.25 mm grid.</span></li>
+    <li><span class="tool">Ansys Maxwell 3D</span><span class="what">Independent check of the field with the non-symmetric parts included.</span></li>
+    <li><span class="tool">WarpX, test electrons</span><span class="what">Trapping of electrons in the field and a model sheath; coil optimisation; grounded shield.</span></li>
+    <li><span class="tool">WarpX with Monte Carlo collisions</span><span class="what">Electron–argon collisions: ionisation and excitation per trapped electron.</span></li>
+    <li><span class="tool">WarpX, self-consistent RZ PIC-MCC</span><span class="what">The full discharge: field, plasma and external circuit computed together; ignition, operating point, erosion.</span></li>
+    <li><span class="tool">Google Cloud, NVIDIA V100</span><span class="what">Eleven long runs for the steady state, coil, material and grid studies, from several hours to almost two days each.</span></li>
+    <li><span class="tool">Python</span><span class="what">Field conversion, analysis and every figure on this page, all in the repository.</span></li>
+  </ol>
+
+  <h2>What is not shown yet</h2>
+  <p>Everything here is simulation. The plasma runs are axisymmetric and at low power (10–18 W), so they cannot show the rotating spokes of a high-power discharge, and the background gas is held fixed. The next step is the prototype: measure the field with a Hall probe, the discharge voltage and current, and the position of the erosion groove, and compare them with these numbers.</p>
+</section>
+
+<footer class="col">
+  <p>Source, data and scripts: <a href="https://github.com/Daniel-Danko/metal-sputtering-reactor">github.com/Daniel-Danko/metal-sputtering-reactor</a></p>
+  <p>Simulations and analysis by Daniel Danko, with help from Claude (Anthropic).</p>
+</footer>
+</main>
+
+<script>
+(function(){
+  // Ion flux per unit area vs radius (1 mm bins, r = 0.5 … 51.5 mm), Cu target, 25 µs self-consistent run
+  var P=[0.001,0.002,0.002,0.002,0.002,0.002,0.002,0.002,0.002,0.002,0.002,0.002,0.003,0.003,0.003,0.004,0.004,0.005,0.006,0.007,0.01,0.014,0.022,0.035,0.06,0.103,0.176,0.287,0.439,0.618,0.8,0.94,1.0,0.934,0.761,0.538,0.349,0.213,0.126,0.076,0.048,0.031,0.021,0.015,0.011,0.009,0.007,0.006,0.004,0.003,0.001,0.0];
+  var c=document.getElementById('ring'); if(!c||!c.getContext) return;
+  var g=c.getContext('2d'), S=c.width, C=S/2, K=S/2/58;          // 58 mm from centre to edge of canvas
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // static layer: copper target and the glow from the measured profile
+  var base=document.createElement('canvas'); base.width=base.height=S; var b=base.getContext('2d');
+  var cu=b.createRadialGradient(C-0.25*S,C-0.3*S,10,C,C,50*K);
+  cu.addColorStop(0,'#e7b07a'); cu.addColorStop(.55,'#c27a3e'); cu.addColorStop(1,'#8f4f22');
+  b.fillStyle=cu; b.beginPath(); b.arc(C,C,50*K,0,7); b.fill();
+  b.strokeStyle='#c9a227'; b.lineWidth=3; b.beginPath(); b.arc(C,C,50*K+4,0,7); b.stroke();
+  function glow(scale,alpha,color){
+    var gr=b.createRadialGradient(C,C,0,C,C,52*K);
+    for(var i=0;i<P.length;i++){var v=Math.pow(P[i],scale);gr.addColorStop((i+0.5)/52,'rgba('+color+','+(v*alpha).toFixed(3)+')');}
+    gr.addColorStop(1,'rgba('+color+',0)'); b.fillStyle=gr; b.beginPath(); b.arc(C,C,52*K,0,7); b.fill();
+  }
+  b.globalCompositeOperation='source-over'; glow(0.45,0.55,'120,40,150');   // violet halo
+  glow(0.8,0.9,'214,92,196'); glow(2.2,0.95,'255,236,250');                  // pink body, white-hot core
+
+  // electrons drifting E×B around the racetrack
+  var N=110, e=[]; for(var i=0;i<N;i++){e.push({a:Math.random()*6.283,r:30.5+Math.random()*4,s:0.004+Math.random()*0.004,w:Math.random()*6.283});}
+  function draw(t){
+    g.clearRect(0,0,S,S); g.drawImage(base,0,0);
+    g.fillStyle='rgba(255,255,255,0.85)';
+    for(var i=0;i<N;i++){var p=e[i]; if(!still) p.a-=p.s;
+      var rr=(p.r+0.6*Math.sin(p.w+t*0.004))*K; g.beginPath(); g.arc(C+rr*Math.cos(p.a),C+rr*Math.sin(p.a),2.2,0,7); g.fill();}
+    if(!still) requestAnimationFrame(draw);
+  }
+  draw(0);
+})();
+</script>
+</body>
+</html>
