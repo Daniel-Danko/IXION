@@ -2,6 +2,8 @@
 
 **Design, simulation and development of a custom magnetron-based vacuum deposition system.**
 
+Project page: [daniel-danko.github.io/metal-sputtering-reactor](https://daniel-danko.github.io/metal-sputtering-reactor/)
+
 ## Overview
 
 This repository documents the engineering development of a metal sputtering reactor featuring a custom annular magnetron topology.
@@ -33,11 +35,11 @@ The project investigates the electromagnetic design, magnetic-field distribution
 
 ## Magnetron V3.1
 
-![Magnetron development timeline: V1 failed the FEMM field check, V2 failed the WarpX trapping test, V3 trapped 87.6 % and was refined into V3.1, which passes all tests so far (grid-convergence run in progress)](analysis/figures/magnetron-v3.1/00_development_timeline.png)
+![Magnetron development timeline: V1 failed the FEMM field check, V2 failed the WarpX trapping test, V3 trapped 87.6 % and was refined into V3.1, which passes all simulation checks including grid convergence](analysis/figures/magnetron-v3.1/00_development_timeline.png)
 
 The current magnetron design (Ø100 mm Cu target, two-coil electromagnet) with its full simulation chain:
 FEMM / Maxwell field design, WarpX electron-trapping and coil-sweep studies, argon collisions (MCC),
-the grounded shield check, and a self-consistent RZ discharge simulation (in progress).
+the grounded shield check, a self-consistent RZ discharge simulation, coil and target-material studies and a grid-convergence check.
 Overview, results and file map: [`docs/magnetron-v3.1/README.md`](docs/magnetron-v3.1/README.md).
 
 ## Methodology
