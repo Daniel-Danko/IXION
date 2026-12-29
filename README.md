@@ -2,7 +2,7 @@
 
 **Design, simulation and development of a custom magnetron-based vacuum deposition system.**
 
-Project page: [daniel-danko.github.io/metal-sputtering-reactor](https://daniel-danko.github.io/IXION/)
+Project page: [daniel-danko.github.io/IXION](https://daniel-danko.github.io/IXION/)
 
 ## Overview
 
